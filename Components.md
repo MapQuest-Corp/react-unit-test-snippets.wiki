@@ -26,8 +26,8 @@ afterEach(() => {
 1. getByTestId
 
 ### 表示テキストで要素をクエリする
-~ByTextを使う。
-getBy~はクエリに当てはまるDOM要素が見つからないか、2つ以上見つかった場合に例外をスローする（catchしなければテストに失敗する）。
+\~ByTextを使う。
+getBy\~はクエリに当てはまるDOM要素が見つからないか、2つ以上見つかった場合に例外をスローする（catchしなければテストに失敗する）。
 screenの範囲はデフォルトでdocument.body。
 ```tsx
 render(<div>Lorem Ipsum</div>)
@@ -42,8 +42,9 @@ screen.getByText(/Lorem/)
 ~ByRoleを使う。
 HTML要素には[暗黙的なroleが設定されている](https://xn--scptdeveloper-o24l8kvx0dwh.mozilla.org/ja/docs/Web/Accessibility/ARIA/Roles)ことも多い。
 
-### inputの値で要素をクエリする
+### inputの要素をクエリする
 inputに紐づけたラベルを元に~ByLabelTextで取得するのが好ましい。
+取得されるのはlabelではなくinputなので注意。
 ```tsx
 render(
   <label htmlFor="input-number">
@@ -132,7 +133,9 @@ render(<input type="text" value="" onChange={mockOnChange} />)
 await userEvent.type(screen.getByRole('textbox'), 'Lorem Ipsum')
 expect(mockOnChange).toBeCalledTimes(11)
 ```
-- ユーザによる連続的な入力
+
+### ユーザによる一連のイベント
+「Shiftキーを押しながらクリック」などの連続した操作は、userEvent.setup()で作成したユーザインスタンスを使う。  
 https://testing-library.com/docs/user-event/setup/#starting-a-session-per-setup
 ```tsx
 function setup(jsx: JSX.Element) {
@@ -144,11 +147,13 @@ function setup(jsx: JSX.Element) {
 
 test('input text by user', async () => {
   const mockOnChange = jest.fn()
-  const { user } = setup(<input type="text" value="" onChange={mockOnChange} />)
+  const { user } = setup(<Button />)
 
-  // "Lorem Ipsum" は11文字なのでchangeイベントが11回発火する
-  await user.type(screen.getByRole('textbox'), 'Lorem Ipsum')
-  expect(mockOnChange).toBeCalledTimes(11)
+  // Shiftキーを押したままにする
+  await user.keyboard('[ShiftLeft>]')
+
+  // Shiftキーが押された状態でクリック
+  await user.click(screen.getByRole('button'))
 })
 ```
 
