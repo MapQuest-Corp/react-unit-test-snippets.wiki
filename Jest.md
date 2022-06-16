@@ -159,8 +159,8 @@ expect(1).toEqual(expect.anything())
 jest.mock()を使用することで、モジュールを丸ごとモック化できます。
 
 ```tsx
-jest.mock('node-fetch')
-import fetch, { Response } from 'node-fetch'
+jest.mock('original-fetch')
+import fetch, { Response } from 'original-fetch'
 ```
 
 これは、テストコードで使われているコンポーネントの中で使われている該当のモジュールもモックされます。
@@ -168,9 +168,9 @@ import fetch, { Response } from 'node-fetch'
 jest.requireActual()を使用することで、モジュールの一部を実際の実装と同じ物にもできます。
 
 ```tsx
-jest.mock('node-fetch')
-import fetch from 'node-fetch'
-const {Response} = jest.requireActual('node-fetch')
+jest.mock('original-fetch')
+import fetch from 'original-fetch'
+const {Response} = jest.requireActual('original-fetch')
 
 test('Responseは元の実装のまま使用できる', async () => {
   fetch.mockReturnValue(Promise.resolve(new Response('4')))
@@ -192,7 +192,7 @@ jest.mock('./sound-player')
 
 クラスのメソッドがundefindではない値を返すようにしたい場合は、3つある方法の中から適切なものを選択します。
 
-#### プロジェクト上の全てのテストで使うモッククラス
+#### プロジェクト上の全てのテストで使うモック
 
 「\_\_mocks\_\_」ディレクトリ内にモックした実装を定義できます。これを使用すると全てのテストファイル上で該当するモックを使用できます。
 
@@ -228,7 +228,7 @@ const mockPlaySoundFile = jest.fn()
 jest.mock('./sound-player', () => jest.fn().mockImplementation(() => ({ playSoundFile: mockPlaySoundFile })))
 ```
 
-#### ファイル内でのみ使うモッククラス
+#### テスト単位でモックの実装を変更する
 
 mockImplementation() (またはmockImplementationOnce())を使用することで、既存のモックを書き換えることができます。テストごとに実装を変更したい場合に使用します。
 
