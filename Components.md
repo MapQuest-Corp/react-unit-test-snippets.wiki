@@ -53,6 +53,12 @@ render(
   </label>
 )
 
+// inputの値
+expect(screen.getByRole('textbox', {name:'レイヤ名'})).toHaveValue('test')
+// ユーザーに表示される値
+expect(screen.getByDisplayValue('test')).toHaveValue('test')
+```
+
 MUIのコンポーネントはlabelとフィールドがDOM上で離れているため~ByLabelTextは利用できないので
 下記の様にgetByRoleを用いる。
 ```tsx
