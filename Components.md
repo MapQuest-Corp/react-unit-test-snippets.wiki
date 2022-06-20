@@ -53,10 +53,18 @@ render(
   </label>
 )
 
+MUIのコンポーネントはlabelとフィールドがDOM上で離れているため~ByLabelTextは利用できないので
+下記の様にgetByRoleを用いる。
+```tsx
+render(
+  <InputLabel>
+    レイヤ名
+    <TextField autoFocus value={layer.name ?? ''} onChange={handleChangeName} />
+  </InputLabel>
+)
+
 // inputの値
-expect(screen.getByLabelText('Number')).toHaveValue(5)
-//ユーザが見る値
-expect(screen.getByLabelText('Number')).toHaveDisplayValue('5')
+expect(screen.getByRole('textbox', {name:'レイヤ名'})).toHaveValue('test')
 ```
 
 ### 画像、アイコンで要素をクエリする
