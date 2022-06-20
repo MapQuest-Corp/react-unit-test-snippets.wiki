@@ -94,9 +94,12 @@ render(
 // Selectコンポーネントのボタン要素
 const selectButton = screen.getByRole('button', { name: 'スタイルタイプ' })
 
-// 選択の変更(ボタン要素を利用してSelectのユーザー操作を疑似的に再現する)
+// Selectコンポーネントの値
+expect(selectButton).toHaveTextContent('ポリゴン')
+
+// 選択の変更(ボタン要素を利用してユーザー操作を疑似的に再現する)
 await userEvent.click()
-const sourceOption = screen.getByRole('option', { name: 'layer1' }) // 非同期読み込みの場合はfindByRoleを使う
+const sourceOption = screen.getByRole('option', { name: 'layer1' }) // 非同期読み込みの場合はfindByRoleを使う。nameにはMenuItemに含まれるテキストの値を設定
 await userEvent.click(sourceOption)
 ```
 
