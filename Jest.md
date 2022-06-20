@@ -141,14 +141,14 @@ test('undefined判定', () => {
 })
 ```
 
-falsyな値かどうかを判定するtoBeFalsyマッチャもありますが、これだと0や falseや空文字でもテストを通過してしまうので適切ではありません。
+falsyな値かどうかを判定するtoBeFalsyマッチャもありますが、これだと0やfalseや空文字でもテストを通過してしまうので適切ではありません。
 
 値がnullかundefinedなら通過するテストを記述する場合は、expect.anythingを使ってnot.toEqualを行います。
 ```tsx
 test('nullかundefined', () => {
-expect(null).not.toEqual(expect.anything())
-expect(undefined).not.toEqual(expect.anything())
-expect(1).toEqual(expect.anything())
+expect(null).not.toStrictEqual(expect.anything())
+expect(undefined).not.toStrictEqual(expect.anything())
+expect(1).toStrictEqual(expect.anything())
 })
 ```
 
@@ -177,6 +177,31 @@ test('Responseは元の実装のまま使用できる', async () => {
   ・
   ・
   ・
+})
+```
+
+#### テスト単位でモジュールのモックを変更する
+同一ファイル内で異なる振る舞いのモックを使用したい場合は[jest.doMock()](https://jestjs.io/ja/docs/jest-object#jestdomockmodulename-factory-options)を使用する。インポートがファイル先頭で行われるのを避けるため、`import()`を用いて動的インポートすること。テスト間で状態が競合しうるモジュールをモックする場合は[resetModules()](https://jestjs.io/ja/docs/jest-object#jestresetmodules)でrequireをリセットする。
+
+```tsx
+beforeEach(() => {
+  jest.resetModules()
+  jest.doMock('mapbox-gl', () => ({
+    Map: jest.fn().mockImplementation(() => ({
+      getCenter: mockGetCenter,
+      getZoom: mockGetZoom,
+    })),
+  }))
+  mockGetCenter.mockImplementation(() => ({ lng: -135, lat: -60 }))
+  mockGetZoom.mockImplementation(() => mapZoom)
+})
+
+test('Mapbox地図の座標とズームレベルを設定に反映できる', async () => {
+  await act(async () => {
+    const mapboxgl = await import('mapbox-gl')
+    const map = new mapboxgl.Map()
+    // ...
+  })
 })
 ```
 
@@ -271,6 +296,18 @@ global.fetch = jest.fn(
 
 実際の実装ではwindow.fetchを使用していますが、Jestが動作するNode.jsには存在しないので、代わりにglobal.fetchを使用します。
 
+### 値またはPromiseを返すだけの関数のモック
+値を返す場合は[mockFn.mockReturnValue()](https://jestjs.io/ja/docs/mock-function-api#mockfnmockreturnvaluevalue)および`mockFn.mockReturnValueOnce()`を使う。Promiseを返す場合は同様に[mockFn.mockResolvedValue()](https://jestjs.io/ja/docs/mock-function-api#mockfnmockresolvedvaluevalue)、`mockFn.mockRejectedValue()`などを使う。
+
+
+```tsx
+const mockGetMap = jest.fn()
+mockGetMap
+  .mockReturnValueOnce(initialMapContent) // 1回目の呼び出しで返す値
+  .mockReturnValueOnce(reloadMapContent)  // 2回目の呼び出しで返す値
+  .mockReturnValue(defaultMapContent)     // 3回目以降の呼び出しで返す値
+```
+
 ### 非同期処理が正常に終了することを検証
 
 expectの.resolvesマッチャを使用します。そのPromiseが解決するまで待機し、さらにその値をマッチングできます。
@@ -305,6 +342,14 @@ test('リジェクトしてoctopusを返す', () => expect(Promise.reject(new Er
 ```tsx
 test('リジェクトしてoctopusを返す', async () =>
   await expect(Promise.reject(new Error('octopus'))).rejects.toThrow('octopus'))
+```
+
+### 一定時間待っても指定した状態にならないことを検証する
+`waitFor()`がタイムアウトすると例外をスローすることを利用する。
+
+```tsx
+// 一定時間待ってもloadedはtrueにならないこと
+await expect(waitFor(() => expect(result.current.loaded).toBe(true), { timeout: 1000 })).rejects.toThrow()
 ```
 
 ## テストをまとめる
