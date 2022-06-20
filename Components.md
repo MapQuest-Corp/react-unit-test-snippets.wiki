@@ -73,6 +73,33 @@ render(
 expect(screen.getByRole('textbox', {name:'レイヤ名'})).toHaveValue('test')
 ```
 
+### selectの要素をクエリする
+
+MUIのSelectコンポーネントを利用する場合はinputPropsにaria-labelを設定したうえで下記の様にクエリする。
+```tsx
+render(
+      <InputLabel>
+        スタイルタイプ
+        <Select
+          value={layer.type ?? ''}
+          onChange={handleChangeType}
+          sx={{ width: '200px' }}
+          inputProps={{ 'aria-label': 'スタイルタイプ' }}
+        >
+          {typeMenuItems}
+        </Select>
+      </InputLabel>
+)
+
+// Selectコンポーネントのボタン要素
+const selectButton = screen.getByRole('button', { name: 'スタイルタイプ' })
+
+// 選択の変更(ボタン要素を利用してSelectのユーザー操作を疑似的に再現する)
+await userEvent.click()
+const sourceOption = screen.getByRole('option', { name: 'layer1' }) // 非同期読み込みの場合はfindByRoleを使う
+await userEvent.click(sourceOption)
+```
+
 ### 画像、アイコンで要素をクエリする
 アクセシビリティを元にテストする。
 意味的（semantic）画像はrole="img"でtitle要素を含む。アイコンボタンなど操作可能な要素ならaria-label属性を付与する。data-testidはなるべく使わないこと。
