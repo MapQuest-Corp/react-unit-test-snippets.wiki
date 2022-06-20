@@ -55,8 +55,8 @@ render(
 
 // inputの値
 expect(screen.getByRole('textbox', {name:'レイヤ名'})).toHaveValue('test')
-// ユーザーに表示される値
-expect(screen.getByDisplayValue('test')).toHaveValue('test')
+//ユーザが見る値
+expect(screen.getByLabelText('Number')).toHaveDisplayValue('5')
 ```
 
 MUIのコンポーネントはlabelとフィールドがDOM上で離れているため~ByLabelTextは利用できないので
@@ -71,6 +71,8 @@ render(
 
 // inputの値
 expect(screen.getByRole('textbox', {name:'レイヤ名'})).toHaveValue('test')
+//ユーザが見る値
+expect(screen.getByRole('textbox', {name:'レイヤ名'})).toHaveDisplayValue('5')
 ```
 
 ### selectの要素をクエリする
