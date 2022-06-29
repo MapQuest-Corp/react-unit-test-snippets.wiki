@@ -58,7 +58,7 @@ expect(screen.getByRole('textbox', {name:'レイヤ名'})).toHaveValue('test')
 //ユーザが見る値
 expect(screen.getByLabelText('Number')).toHaveDisplayValue('5')
 ```
-
+### textField(MUI)の要素をクエリする
 MUIのコンポーネントはlabelとフィールドがDOM上で離れているため~ByLabelTextは利用できないので
 下記の様にgetByRoleを用いる。
 ```tsx
@@ -75,8 +75,7 @@ expect(screen.getByRole('textbox', {name:'レイヤ名'})).toHaveValue('test')
 expect(screen.getByRole('textbox', {name:'レイヤ名'})).toHaveDisplayValue('5')
 ```
 
-### selectの要素をクエリする
-
+### Select(MUI)の要素をクエリする
 MUIのSelectコンポーネントを利用する場合はinputPropsにaria-labelを設定したうえで下記の様にクエリする。
 ```tsx
 render(
