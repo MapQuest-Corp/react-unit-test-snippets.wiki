@@ -125,7 +125,7 @@ Testing Libraryでは、DOM要素をアサートするためにexpect関数が�
 https://github.com/testing-library/jest-dom#custom-matchers
 
 ### 見た目の色をテストする
-MUIの場合、与えられたThemeのPalette色を使っているかテストする。
+MUIの場合、与えられたThemeのPalette色を使っているかテストする。[Qreat記事](https://qreat.tech/5309/)
 ```tsx
 import { Button, createTheme, ThemeProvider } from '@mui/material'
 
